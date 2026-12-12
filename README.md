@@ -30,3 +30,6 @@ python -m pytest
 ## Disclaimer
 
 Educational project. Login events are simulated (simulate_logins.py). The system only detects and logs, it takes no action.
+
+
+<img width="935" height="866" alt="image" src="https://github.com/user-attachments/assets/28155094-c8f4-41ee-b6d2-aa167c8c938e" />
