@@ -59,7 +59,9 @@
     .active{
         background: red;
     }
-
+.chart-box {
+    width: 600px;
+}
   </style>
 </head>
 <body>
@@ -73,7 +75,7 @@
   <div id="system-status">Loading...</div>
   <div class="card">High: <span id="high-count">0</span></div>
   <div class="card">Critical: <span id="critical-count"></span></div>
-  <canvas id="severityChart"></canvas>
+  <div class="chart-box"><canvas id="severityChart"></canvas></div>
   <table>
     <thead>
     <tr><th>User</th><th>Time</th><th>Severity</th><th>Message</th></tr>
@@ -85,7 +87,7 @@
         type: "bar",
         data: {
             labels: ["HIGH", "CRITICAL"],
-            datasets: [{data: [2, 1], backgroundColor: ["orange", "red"]}]
+            datasets: [{label: "Events", data: [2, 1], backgroundColor: ["orange", "red"]}]
         }
     });
     function loadEvents() {
