@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>F1 Sentinel</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+        margin-left: 260px;
+        background-color: black;
+        color: lightgray;
+    }
+    h1 {
+        color: red;
+    }
+    .high {
+        color: orange;
+    }
+    .critical {
+        color: red;
+        font-weight: bold;
+    }
+    td, th {
+        padding : 6px 16px;
+        text-align: left;
+    }
+    .secure {
+        color: lightgreen;
+        font-size: 32px;
+        font-weight: bold;
+    }
+    .alert{
+        color: red;
+        font-size: 32px;
+        font-weight: bold;
+    }
+    .card {
+        border: 2px solid red;
+        padding: 10px;
+        display: inline-block;
+        margin: 10px;
+        background: #1a0000;
+        border-radius: 12px;
+    }
+    .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 200px;
+        height: 100%;
+        background: darkred;
+        padding: 20px;
+    }
+    .sidebar div{
+        padding: 12px;
+        color: white;
+        border-radius: 8px;
+        margin-bottom: 8px;
+    }
+    .active{
+        background: red;
+    }
+
+  </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="active">Dashboard</div>
+        <div>File Monitoring</div>
+        <div>Activity Logs</div>
+        <div>Threat Detection</div>
+    </div>
+  <h1>F1 Sentinel</h1>
+  <div id="system-status">Loading...</div>
+  <div class="card">High: <span id="high-count">0</span></div>
+  <div class="card">Critical: <span id="critical-count"></span></div>
+  <canvas id="severityChart"></canvas>
+  <table>
+    <thead>
+    <tr><th>User</th><th>Time</th><th>Severity</th><th>Message</th></tr>
+    </thead>
+    <tbody id="events"></tbody>
+  </table>
+  <script>
+    const severityChart = new Chart(document.getElementById("severityChart"), {
+        type: "bar",
+        data: {
+            labels: ["HIGH", "CRITICAL"],
+            datasets: [{data: [2, 1], backgroundColor: ["orange", "red"]}]
+        }
+    });
+    function loadEvents() {
+    fetch("/events")
+       .then(r => r.json())
+       .then(data => {
+        data.reverse();
+        data = data.slice(0, 50);
+        document.getElementById("events").innerHTML = "";
+        let alerts = 0;
+        let high = 0;
+        let critical = 0;
+        for (const e of data){
+            document.getElementById("events").innerHTML += 
+            "<tr class = '" +e.severity + "'><td>" + e.user +
+                "</td><td>"+ e.timestamp +"</td><td>" 
+                + e.severity + "</td><td>" + e.message + "</td></tr>"
+                if (e.severity === "high" || e.severity === "critical") {
+                    alerts = alerts + 1;
+                }
+        if (e.severity === "high") {
+            high = high + 1;
+        }
+        if (e.severity === "critical") {
+            critical = critical + 1;
+        }
+        }
+        document.getElementById("high-count").innerHTML = high;
+        document.getElementById("critical-count").innerHTML = critical;
+        severityChart.data.datasets[0].data = [high, critical];
+        severityChart.update();
+        document.getElementById("system-status").innerHTML = "Events: " + data.length + " | High alerts: " + alerts
+        if (alerts > 0){
+            document.getElementById("system-status").innerHTML = "ALERT"
+            document.getElementById("system-status").className = "alert";
+        } else {
+            document.getElementById("system-status").innerHTML = "SECURE"
+            document.getElementById("system-status").className = "secure";
+        }
+       })
+    }
+     loadEvents();
+     setInterval(loadEvents, 5000);
+  </script>
+</body>
+</html>
